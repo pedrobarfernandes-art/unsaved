@@ -1,0 +1,261 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Courier New', Courier, 'Lucida Console', monospace;
+  line-height: 1.55;
+  -webkit-font-smoothing: none;
+}
+
+.app-container {
+  min-height: 100vh;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* ================= MODO CLARO (PADRÃO - GABINETE IBM BEGE / CARTÃO PERFURADO) ================= */.theme-paper {
+  background-color: #DFDDD2;
+  color: #1C1D1A;
+  --accent: #A61C1C; /* Vermelho clássico do botão liga/desliga IBM */
+  --accent-hover: #7D1414;
+  --accent-text: #F4F3EE;
+  --border: #8E8C82;
+  --card-bg: #EAE8DF;
+  --subtle-bg: #D5D2C6;
+  --muted: #52514B;
+  --quote-color: #1F5C2E;
+  --shadow: 4px 4px 0px #A5A398;
+}
+
+/* CABEÇALHO ESTILO PAINEL DE SISTEMA IBM */
+.header-wrapper {
+  border-bottom: 2px solid var(--border);
+  background-color: var(--card-bg);
+}
+
+.header {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-title {
+  background-color: var(--accent);
+  color: var(--accent-text);
+  padding: 2px 10px;
+  font-weight: 900;
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: bold;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* LAYOUT PRINCIPAL */
+.main-wrapper {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* MÓDULOS COM BORDA DUPLA E SOMBRA RÍGIDA DE HARDWARE */
+.box {
+  border: 2px solid var(--border);
+  background-color: var(--card-bg);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.box-clickable {
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+.box-clickable:hover {
+  border-color: var(--accent);
+  background-color: var(--subtle-bg);
+}
+
+.box-clickable:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px var(--border);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.section-label {
+  font-size: 0.82rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+}
+
+/* INPUTS ESTILO LINHA DE COMANDO */
+.input,
+.textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  background-color: var(--subtle-bg);
+  color: inherit;
+  border: 2px solid var(--border);
+  outline: none;
+  margin-top: 4px;
+  margin-bottom: 12px;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--accent);
+}
+
+.input-small {
+  width: 140px;
+  padding: 5px 8px;
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+/* TECLAS MECÂNICAS IBM */
+.btn {
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  border: 2px solid var(--border);
+  background-color: var(--subtle-bg);
+  color: inherit;
+  box-shadow: 2px 2px 0px var(--border);
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-text);
+}
+
+/* BARRA DE STATUS DO SISTEMA */
+.status-bar {
+  padding: 12px 16px;
+  border: 2px solid var(--accent);
+  background-color: var(--subtle-bg);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.82rem;
+  font-weight: bold;
+}
+
+.status-warning {
+  color: var(--accent);
+}
+
+.status-active {
+  border-color: var(--quote-color);
+  color: var(--quote-color);
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+}
+
+.dot-warning {
+  background-color: var(--accent);
+}
+
+.dot-active {
+  background-color: var(--quote-color);
+}
+
+/* TIPOGRAFIA DOS TÓPICOS */
+h2 {
+  font-size: 1.35rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+h3 {
+  font-size: 1.05rem;
+  font-weight: bold;
+}
+
+.topic-meta {
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+
+.post-content {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.quote-line {
+  color: var(--quote-color);
+  font-weight: bold;
+}
