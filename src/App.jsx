@@ -188,13 +188,7 @@ export default function App() {
       p2pRoom = joinRoom(
         {
           appId: 'unsaved-nostr-br-v3',
-          rtcConfig: {
-            iceServers: [
-              { urls: 'stun:https://google.com' },
-              { urls: 'stun:https://google.com' },
-              { urls: 'stun:https://cloudflare.com' }
-            ]
-          }
+
         },
         `room-${slug}`
       );
