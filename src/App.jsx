@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { joinRoom } from 'trystero/nostr';
+import { joinRoom } from 'trystero/mqtt';
 
 const DEFAULT_ROOMS = {
   geral: {
