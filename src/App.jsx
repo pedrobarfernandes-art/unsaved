@@ -153,7 +153,19 @@ export default function App() {
 
     let p2pRoom = null;
     try {
-      p2pRoom = joinRoom({ appId: 'unsaved-p2p-v1' }, `room-${slug}`);
+      p2pRoom = joinRoom(
+        {
+          appId: 'unsaved-p2p-forum-br-v2',
+          rtcConfig: {
+            iceServers: [
+              { urls: 'stun:https://google.com' },
+              { urls: 'stun:https://google.com' }
+            ]
+          }
+        },
+        `room-${slug}`
+      );
+
       const [sendSync, getSync] = p2pRoom.makeAction('sync');
       const [sendDevice, getDevice] = p2pRoom.makeAction('device');
 
@@ -161,8 +173,23 @@ export default function App() {
         bc.postMessage({ type: 'SYNC', data: updatedRoom });
         try {
           sendSync(updatedRoom);
-        } catch {}
+        } catch (err) {
+          console.warn('Erro ao enviar sync P2P:', err);
+        }
       };
+
+      getSync((incomingRoom) => {
+        if (incomingRoom && incomingRoom.slug === slug) {
+          setRooms((prev) => ({ ...prev, [slug]: incomingRoom }));
+        }
+      });
+
+      getDevice((payload) => {
+        if (payload?.deviceId) {
+          activeDevices.add(payload.deviceId);
+          refreshDevices();
+        }
+      });
 
       p2pRoom.onPeerJoin((peerId) => {
         try {
@@ -178,13 +205,6 @@ export default function App() {
         });
       });
 
-      getDevice((payload) => {
-        if (payload?.deviceId) {
-          activeDevices.add(payload.deviceId);
-          refreshDevices();
-        }
-      });
-
       p2pRoom.onPeerLeave(() => {
         activeDevices.clear();
         activeDevices.add(myDeviceId.current);
@@ -193,13 +213,8 @@ export default function App() {
           sendDevice({ deviceId: myDeviceId.current });
         } catch {}
       });
-
-      getSync((incomingRoom) => {
-        if (incomingRoom && incomingRoom.slug === slug) {
-          setRooms((prev) => ({ ...prev, [slug]: incomingRoom }));
-        }
-      });
-    } catch {
+    } catch (err) {
+      console.warn('Falha ao iniciar WebRTC:', err);
       syncRef.current = (updatedRoom) => bc.postMessage({ type: 'SYNC', data: updatedRoom });
     }
 
