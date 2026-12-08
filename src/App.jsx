@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { joinRoom } from 'trystero';
+import { joinRoom } from 'trystero/nostr';
 
 const DEFAULT_ROOMS = {
   geral: {
@@ -137,6 +137,35 @@ export default function App() {
     const activeDevices = new Set([myDeviceId.current]);
     const refreshDevices = () => setDeviceCount(activeDevices.size);
 
+    const mergeRoomData = (localRoom, remoteRoom) => {
+      if (!remoteRoom) return localRoom;
+      if (!localRoom) return remoteRoom;
+
+      const topicMap = new Map();
+      [...(localRoom.topics || []), ...(remoteRoom.topics || [])].forEach((t) => {
+        if (!topicMap.has(t.id)) {
+          topicMap.set(t.id, t);
+        } else {
+          const existing = topicMap.get(t.id);
+          const replyMap = new Map();
+          [...(existing.replies || []), ...(t.replies || [])].forEach((r) => {
+            replyMap.set(r.id, r);
+          });
+          topicMap.set(t.id, {
+            ...existing,
+            replies: Array.from(replyMap.values())
+          });
+        }
+      });
+
+      return {
+        ...localRoom,
+        name: remoteRoom.name || localRoom.name,
+        description: remoteRoom.description || localRoom.description,
+        topics: Array.from(topicMap.values())
+      };
+    };
+
     const bc = new BroadcastChannel(`unsaved_${slug}`);
     bc.postMessage({ type: 'SYNC_REQ' });
 
@@ -147,7 +176,10 @@ export default function App() {
           return cur;
         });
       } else if (e.data.type === 'SYNC' && e.data.data) {
-        setRooms((prev) => ({ ...prev, [slug]: e.data.data }));
+        setRooms((prev) => ({
+          ...prev,
+          [slug]: mergeRoomData(prev[slug], e.data.data)
+        }));
       }
     };
 
@@ -155,16 +187,81 @@ export default function App() {
     try {
       p2pRoom = joinRoom(
         {
-          appId: 'unsaved-p2p-forum-br-v2',
+          appId: 'unsaved-nostr-br-v3',
           rtcConfig: {
             iceServers: [
               { urls: 'stun:https://google.com' },
-              { urls: 'stun:https://google.com' }
+              { urls: 'stun:https://google.com' },
+              { urls: 'stun:https://cloudflare.com' }
             ]
           }
         },
         `room-${slug}`
       );
+
+      const [sendSync, getSync] = p2pRoom.makeAction('sync');
+      const [sendDevice, getDevice] = p2pRoom.makeAction('device');
+
+      syncRef.current = (updatedRoom) => {
+        bc.postMessage({ type: 'SYNC', data: updatedRoom });
+        try {
+          sendSync(updatedRoom);
+        } catch {}
+      };
+
+      getSync((incomingRoom) => {
+        if (incomingRoom && incomingRoom.slug === slug) {
+          setRooms((prev) => ({
+            ...prev,
+            [slug]: mergeRoomData(prev[slug], incomingRoom)
+          }));
+        }
+      });
+
+      getDevice((payload) => {
+        if (payload?.deviceId) {
+          activeDevices.add(payload.deviceId);
+          refreshDevices();
+        }
+      });
+
+      p2pRoom.onPeerJoin((peerId) => {
+        try {
+          sendDevice({ deviceId: myDeviceId.current }, peerId);
+        } catch {}
+        setRooms((cur) => {
+          if (cur[slug]) {
+            try {
+              sendSync(cur[slug], peerId);
+            } catch {}
+          }
+          return cur;
+        });
+      });
+
+      p2pRoom.onPeerLeave(() => {
+        activeDevices.clear();
+        activeDevices.add(myDeviceId.current);
+        refreshDevices();
+        try {
+          sendDevice({ deviceId: myDeviceId.current });
+        } catch {}
+      });
+    } catch (err) {
+      console.warn('Erro Nostr WebRTC:', err);
+      syncRef.current = (updatedRoom) => bc.postMessage({ type: 'SYNC', data: updatedRoom });
+    }
+
+    return () => {
+      bc.close();
+      if (p2pRoom) {
+        try {
+          p2pRoom.leave();
+        } catch {}
+      }
+    };
+  }, [slug]);
+
 
       const [sendSync, getSync] = p2pRoom.makeAction('sync');
       const [sendDevice, getDevice] = p2pRoom.makeAction('device');
