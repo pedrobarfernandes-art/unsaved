@@ -1,6 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { joinRoom } from 'trystero/mqtt';
+import { initializeApp } from 'firebase/app';
+import { getDatabase, ref, onValue, set, remove, onDisconnect } from 'firebase/database';
 
+const firebaseConfig = {
+  databaseURL: 'COLE_SUA_URL_DO_FIREBASE_AQUI'
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
 const DEFAULT_ROOMS = {
   geral: {
     slug: 'geral',
